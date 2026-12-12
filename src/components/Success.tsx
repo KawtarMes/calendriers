@@ -1,0 +1,64 @@
+import type { FormulaId, GiftDetails } from "../data";
+import { formulas } from "../data";
+import { CheckIcon, GiftIcon, StarIcon } from "./Icons";
+
+type SuccessProps = {
+  orderNumber: string;
+  formula: FormulaId;
+  gift: GiftDetails;
+  onRestart: () => void;
+};
+
+export default function Success({
+  orderNumber,
+  formula,
+  gift,
+  onRestart,
+}: SuccessProps) {
+  const formulaData = formulas.find((item) => item.id === formula);
+
+  return (
+    <section className="container success-wrap" aria-labelledby="success-title">
+      <div className="success-card">
+        <div className="success-stars" aria-hidden="true">
+          <StarIcon size={34} />
+          <StarIcon size={18} />
+          <StarIcon size={24} />
+        </div>
+
+        <span className="success-icon" aria-hidden="true">
+          <CheckIcon size={34} />
+        </span>
+        <p className="eyebrow">Commande confirmée</p>
+        <h1 id="success-title">Merci !</h1>
+        <p className="success-lead">
+          Ta commande finance des cadeaux pour des enfants.
+        </p>
+        <p className="success-text">
+          Le calendrier {formulaData?.name.toLowerCase()} pour{" "}
+          <strong>{gift.recipientName}</strong> est bien noté. Cette commande
+          participe à notre objectif de 100 cadeaux pour ces fêtes.
+        </p>
+
+        <p className="order-reference">
+          <GiftIcon size={17} />
+          Numéro de commande <strong>{orderNumber}</strong>
+        </p>
+
+        <p className="success-note">
+          {gift.includePhoto
+            ? "Pense à passer au stand pour la photo avec le Père Noël, à glisser avec ton message."
+            : "La photo avec le Père Noël reste disponible au stand si tu changes d'avis."}
+        </p>
+
+        <button className="button button-primary" onClick={onRestart} type="button">
+          Revenir à l'accueil
+        </button>
+
+        <p className="success-demo">
+
+        </p>
+      </div>
+    </section>
+  );
+}
