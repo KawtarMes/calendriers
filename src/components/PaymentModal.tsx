@@ -71,7 +71,7 @@ export default function PaymentModal({
       >
         <div className="modal-header">
           <div>
-            <p className="eyebrow">Paiement sécurisé )</p>
+            <p className="eyebrow">Paiement sécurisé </p>
             <h2 id="payment-title" className="modal-title">Payer ta commande</h2>
           </div>
           <button

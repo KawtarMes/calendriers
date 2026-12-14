@@ -274,7 +274,7 @@ export const standardMissions = missionPool.slice(0, MAX_MISSIONS);
 export const howItWorks = [
   {
     title: "On achète",
-    text: "Choisis la formule Standard ou compose un calendrier Personnalisé. Dès 8 €, la magie est lancée.",
+    text: "Choppe ton calendrier de l'avent. Dès 8 €, la magie est lancée.",
   },
   {
     title: "On réalise 24 missions",

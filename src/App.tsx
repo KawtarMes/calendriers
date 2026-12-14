@@ -7,6 +7,7 @@ import type {
   OrderStepId,
 } from "./data";
 import { MAX_MISSIONS, missionPool, standardMissions } from "./data";
+import { BASE_PRICE, FEATURES, GOALS } from "./config";
 import FormulaStep from "./components/FormulaStep";
 import GiftStep from "./components/GiftStep";
 import Landing from "./components/Landing";
@@ -35,6 +36,7 @@ const allSteps: Step[] = [
 ];
 
 const standardSteps = allSteps.filter((step) => step.id !== "missions");
+const noFormulaSteps = allSteps.filter((step) => step.id !== "formula" && step.id !== "missions");
 
 function validateGift(gift: GiftDetails): GiftErrors {
   const errors: GiftErrors = {};
@@ -62,15 +64,32 @@ function createOrderNumber() {
   return `MJ-${new Date().getFullYear()}-${suffix}`;
 }
 
+function loadSold(): number {
+  try {
+    const raw = sessionStorage.getItem("microjoie_sold");
+    if (raw !== null) {
+      const n = Number(raw);
+      if (Number.isFinite(n) && n >= 0) return Math.floor(n);
+    }
+  } catch {
+    // ignore
+  }
+  return GOALS.calendarsSoldDemo;
+}
+
 export default function App() {
   const [screen, setScreen] = useState<Screen>("home");
-  const [formula, setFormula] = useState<FormulaId | null>(null);
+  const [formula, setFormula] = useState<FormulaId | null>(FEATURES.PERSONALIZED_CALENDAR ? null : "standard");
   const [customMissions, setCustomMissions] = useState<Mission[]>(
     () => missionPool.slice(0, MAX_MISSIONS).map((m) => ({ ...m })),
   );
   const [gift, setGift] = useState<GiftDetails>(emptyGift);
   const [giftErrors, setGiftErrors] = useState<GiftErrors>({});
   const [orderNumber, setOrderNumber] = useState("");
+  const [contribution, setContribution] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+  const [sold, setSold] = useState<number>(loadSold);
+  const [soldBeforeOrder, setSoldBeforeOrder] = useState<number>(GOALS.calendarsSoldDemo);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -78,11 +97,20 @@ export default function App() {
 
   const resetOrder = () => {
     setScreen("home");
-    setFormula(null);
+    setFormula(FEATURES.PERSONALIZED_CALENDAR ? null : "standard");
     setCustomMissions(missionPool.slice(0, MAX_MISSIONS).map((m) => ({ ...m })));
     setGift(emptyGift);
     setGiftErrors({});
     setOrderNumber("");
+    setContribution(0);
+    setQuantity(1);
+  };
+
+  const startOrder = () => {
+    setFormula(FEATURES.PERSONALIZED_CALENDAR ? null : "standard");
+    setContribution(0);
+    setQuantity(1);
+    setScreen(FEATURES.PERSONALIZED_CALENDAR ? "formula" : "gift");
   };
 
   const handleChangeMission = (index: number, mission: Mission) => {
@@ -143,19 +171,47 @@ export default function App() {
   };
 
   const handleConfirm = () => {
+    const qty = FEATURES.QUANTITY_SELECTOR ? quantity : 1;
+    setSoldBeforeOrder(sold);
+    setSold((prev) => {
+      const nextSold = prev + qty;
+      try {
+        sessionStorage.setItem("microjoie_sold", String(nextSold));
+      } catch {
+        // ignore
+      }
+      return nextSold;
+    });
     setOrderNumber(createOrderNumber());
     setScreen("success");
   };
 
-  const steps = formula === "standard" ? standardSteps : allSteps;
+  const handleResetDemo = () => {
+    try {
+      sessionStorage.removeItem("microjoie_sold");
+    } catch {
+      // ignore
+    }
+    setSold(GOALS.calendarsSoldDemo);
+    setSoldBeforeOrder(GOALS.calendarsSoldDemo);
+    resetOrder();
+  };
+
+  const steps = !FEATURES.PERSONALIZED_CALENDAR
+    ? noFormulaSteps
+    : formula === "standard"
+      ? standardSteps
+      : allSteps;
   const currentStepId: OrderStepId =
-    screen === "home" || screen === "success" ? "formula" : screen;
+    screen === "home" || screen === "success" ? (FEATURES.PERSONALIZED_CALENDAR ? "formula" : "gift") : screen;
   const currentStepIndex = Math.max(
     0,
     steps.findIndex((step) => step.id === currentStepId),
   );
 
   const selectedMissions = formula === "custom" ? customMissions : standardMissions;
+  const qty = FEATURES.QUANTITY_SELECTOR ? quantity : 1;
+  const total = BASE_PRICE * qty + (FEATURES.FREE_CONTRIBUTION ? contribution : 0);
 
   const isOrderScreen = screen !== "home" && screen !== "success";
 
@@ -168,7 +224,7 @@ export default function App() {
 
       <main id="contenu">
         {screen === "home" && (
-          <Landing onStart={() => setScreen("formula")} />
+          <Landing onStart={startOrder} sold={sold} />
         )}
 
         {isOrderScreen && (
@@ -198,8 +254,14 @@ export default function App() {
                 errors={giftErrors}
                 formula={formula}
                 gift={gift}
+                contribution={contribution}
+                onContributionChange={setContribution}
+                quantity={qty}
+                onQuantityChange={setQuantity}
                 onBack={() =>
-                  setScreen(formula === "custom" ? "missions" : "formula")
+                  FEATURES.PERSONALIZED_CALENDAR
+                    ? setScreen(formula === "custom" ? "missions" : "formula")
+                    : resetOrder()
                 }
                 onChange={updateGift}
                 onNext={handleGiftNext}
@@ -211,6 +273,9 @@ export default function App() {
                 formula={formula}
                 gift={gift}
                 missions={selectedMissions}
+                contribution={contribution}
+                quantity={qty}
+                total={total}
                 onBack={() => setScreen("gift")}
                 onConfirm={handleConfirm}
               />
@@ -224,11 +289,14 @@ export default function App() {
             gift={gift}
             onRestart={resetOrder}
             orderNumber={orderNumber}
+            soldBefore={soldBeforeOrder}
+            soldAfter={sold}
+            quantity={qty}
           />
         )}
       </main>
 
-      <SiteFooter />
+      <SiteFooter onResetDemo={handleResetDemo} />
     </div>
   );
 }

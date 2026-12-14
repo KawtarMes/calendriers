@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { MAX_GIFTS, MAX_MISSIONS, howItWorks, standardMissions } from "../data";
+import { BASE_PRICE } from "../config";
+import GiftCounter from "./GiftCounter";
 import { ArrowRightIcon, GiftIcon, StarIcon } from "./Icons";
 
 type LandingProps = {
   onStart: () => void;
+  sold: number;
 };
 
-export default function Landing({ onStart }: LandingProps) {
+export default function Landing({ onStart, sold }: LandingProps) {
   const [revealedMissions, setRevealedMissions] = useState<Array<number | string>>([]);
 
   const toggleMission = (id: number | string) => {
@@ -50,12 +53,18 @@ export default function Landing({ onStart }: LandingProps) {
           <div className="hero-chips">
             <span>
               <StarIcon size={14} />
-              2 formules, dès 8 €
+              24 missions solidaires
             </span>
             <span>
               <GiftIcon size={16} />
               Photo avec le Père Noël incluse
             </span>
+          </div>
+          <div className="hero-counter-block">
+            <GiftCounter sold={sold} />
+            <button className="button button-primary hero-counter-cta" onClick={onStart} type="button">
+              Commander · {BASE_PRICE} €
+            </button>
           </div>
         </div>
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { FormulaId, GiftDetails, Mission } from "../data";
 import { formulas } from "../data";
+import { FEATURES } from "../config";
 import PaymentModal from "./PaymentModal";
 import { CheckIcon, StarIcon } from "./Icons";
 
@@ -8,6 +9,9 @@ type SummaryStepProps = {
   formula: FormulaId;
   missions: Mission[];
   gift: GiftDetails;
+  contribution: number;
+  quantity: number;
+  total: number;
   onBack: () => void;
   onConfirm: () => void;
 };
@@ -16,6 +20,9 @@ export default function SummaryStep({
   formula,
   missions,
   gift,
+  contribution,
+  quantity,
+  total,
   onBack,
   onConfirm,
 }: SummaryStepProps) {
@@ -23,6 +30,7 @@ export default function SummaryStep({
   const formulaData = formulas.find((item) => item.id === formula);
   const price = formulaData?.price ?? 0;
   const isCustom = formula === "custom";
+  const showContribution = FEATURES.FREE_CONTRIBUTION && contribution > 0;
 
   return (
     <section className="order-card" aria-labelledby="summary-title">
@@ -116,8 +124,8 @@ export default function SummaryStep({
             Total
           </p>
           <div className="total-line">
-            <span>Calendrier {formulaData?.name}</span>
-            <span>{price} €</span>
+            <span>Calendrier {formulaData?.name}{quantity > 1 ? ` × ${quantity}` : ""}</span>
+            <span>{price * quantity} €</span>
           </div>
           <div className="total-line">
             <span>Missions</span>
@@ -127,9 +135,15 @@ export default function SummaryStep({
             <span>Photo au stand</span>
             <span>{gift.includePhoto ? "Ajoutée" : "Non ajoutée"}</span>
           </div>
+          {showContribution && (
+            <div className="total-line">
+              <span>Contribution libre</span>
+              <span>+{contribution} €</span>
+            </div>
+          )}
           <div className="total-divider" />
           <p className="total-label">À régler</p>
-          <p className="total-price">{price} €</p>
+          <p className="total-price">{total} €</p>
           <p className="total-note">
 
           </p>
@@ -141,13 +155,13 @@ export default function SummaryStep({
           Retour
         </button>
         <button className="button button-primary" onClick={() => setShowPayment(true)} type="button">
-          Payer {price} €
+          Payer {total} €
         </button>
       </div>
 
       {showPayment && (
         <PaymentModal
-          amount={price}
+          amount={total}
           formulaName={formulaData?.name ?? ""}
           buyerName={gift.buyerName}
           onClose={() => setShowPayment(false)}

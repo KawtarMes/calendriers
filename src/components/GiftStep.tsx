@@ -1,5 +1,6 @@
 import type { FormulaId, GiftDetails, GiftErrors } from "../data";
 import { formulas } from "../data";
+import { BASE_PRICE, FEATURES } from "../config";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -11,6 +12,10 @@ type GiftStepProps = {
   formula: FormulaId;
   gift: GiftDetails;
   errors: GiftErrors;
+  contribution: number;
+  onContributionChange: (value: number) => void;
+  quantity: number;
+  onQuantityChange: (value: number) => void;
   onChange: <K extends keyof GiftDetails>(field: K, value: GiftDetails[K]) => void;
   onBack: () => void;
   onNext: () => void;
@@ -20,6 +25,10 @@ export default function GiftStep({
   formula,
   gift,
   errors,
+  contribution,
+  onContributionChange,
+  quantity,
+  onQuantityChange,
   onChange,
   onBack,
   onNext,
@@ -28,6 +37,10 @@ export default function GiftStep({
   const hasErrors = Boolean(
     errors.recipientName || errors.buyerName || errors.email,
   );
+  const presetContributions = [0, 2, 5, 10];
+  const isPreset = presetContributions.includes(contribution);
+  const qty = FEATURES.QUANTITY_SELECTOR ? quantity : 1;
+  const total = BASE_PRICE * qty + (FEATURES.FREE_CONTRIBUTION ? contribution : 0);
 
   return (
     <section className="order-card" aria-labelledby="gift-title">
@@ -188,6 +201,57 @@ export default function GiftStep({
                 </div>
               </div>
             </fieldset>
+
+            {/*FEATURES.QUANTITY_SELECTOR && (
+              <fieldset className="form-section quantity-section">
+                <legend>Nombre de calendriers</legend>
+                <p className="form-section-help">Tu peux en offrir plusieurs en une seule commande.</p>
+                <div className="quantity-control">
+                  <button
+                    type="button"
+                    className="quantity-btn"
+                    onClick={() => onQuantityChange(Math.max(1, quantity - 1))}
+                    aria-label="Diminuer la quantité"
+                    disabled={quantity <= 1}
+                  >
+                    −
+                  </button>
+                  <span className="quantity-value" aria-live="polite">{quantity}</span>
+                  <button
+                    type="button"
+                    className="quantity-btn"
+                    onClick={() => onQuantityChange(Math.min(10, quantity + 1))}
+                    aria-label="Augmenter la quantité"
+                    disabled={quantity >= 10}
+                  >
+                    +
+                  </button>
+                </div>
+              </fieldset>
+            )*/}
+
+            {FEATURES.FREE_CONTRIBUTION && (
+              <fieldset className="form-section contribution-section">
+                <legend>Donner un peu plus pour les enfants ?</legend>
+                <p className="form-section-help">
+                  Chaque euro en plus aide à offrir des cadeaux aux enfants sans parents.
+                </p>
+                <div className="contribution-buttons">
+                  {presetContributions.map((amount) => (
+                    <button
+                      key={amount}
+                      type="button"
+                      className={`contribution-btn${contribution === amount ? " is-selected" : ""}`}
+                      aria-pressed={contribution === amount}
+                      onClick={() => onContributionChange(amount)}
+                    >
+                      +{amount} €
+                    </button>
+                  ))}
+                </div>
+
+              </fieldset>
+            )}
           </div>
 
           <aside className="gift-aside" aria-label="Résumé de ta commande">
@@ -196,20 +260,26 @@ export default function GiftStep({
               Ta commande
             </p>
             <h2>{formulaData?.name ?? "Calendrier"}</h2>
-            <p className="gift-aside-price">{formulaData?.price ?? 0} €</p>
+            <p className="gift-aside-price">{total} €</p>
             <ul className="gift-aside-list">
               <li>
                 <CheckIcon size={15} />
-                24 missions{" "}
+                {qty > 1 ? `${qty} calendriers` : "1 calendrier"} · 24 missions{" "}
                 {formula === "custom" ? "choisies par toi" : "préparées par MicroJoie"}
               </li>
               <li>
                 <GiftIcon size={16} />
                 Photo avec le Père Noël
               </li>
+              {FEATURES.FREE_CONTRIBUTION && contribution > 0 && (
+                <li>
+                  <StarIcon size={15} />
+                  Contribution libre : +{contribution} €
+                </li>
+              )}
               <li>
                 <StarIcon size={15} />
-                 cadeaux financés
+                cadeaux financés
               </li>
             </ul>
             <p className="gift-aside-note">
