@@ -154,7 +154,7 @@ export default function Landing({ onStart, sold }: LandingProps) {
               Notre objectif
             </p>
             <h2 id="impact-title">
-              Un calendrier acheté, un cadeau de plus sous le sapin.
+              Environ 1 cadeau financé tous les 3 à 4 calendriers vendus. Objectif : 100 cadeaux pour Noël.
             </h2>
             <p>
               Les bénéfices de la campagne financent des cadeaux pour des

@@ -1,6 +1,7 @@
+import { useState } from "react";
 import type { FormulaId, GiftDetails, GiftErrors } from "../data";
 import { formulas } from "../data";
-import { BASE_PRICE, FEATURES } from "../config";
+import { BASE_PRICE, FEATURES, giftsFinanced } from "../config";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -14,8 +15,7 @@ type GiftStepProps = {
   errors: GiftErrors;
   contribution: number;
   onContributionChange: (value: number) => void;
-  quantity: number;
-  onQuantityChange: (value: number) => void;
+  sold: number;
   onChange: <K extends keyof GiftDetails>(field: K, value: GiftDetails[K]) => void;
   onBack: () => void;
   onNext: () => void;
@@ -27,7 +27,7 @@ export default function GiftStep({
   errors,
   contribution,
   onContributionChange,
-  quantity,
+  sold,
   onChange,
   onBack,
   onNext,
@@ -37,8 +37,10 @@ export default function GiftStep({
     errors.recipientName || errors.buyerName || errors.email,
   );
   const presetContributions = [0, 2, 5, 10];
-  const qty = FEATURES.QUANTITY_SELECTOR ? quantity : 1;
-  const total = BASE_PRICE * qty + (FEATURES.FREE_CONTRIBUTION ? contribution : 0);
+  const [customContribution, setCustomContribution] = useState("");
+  const isCustomContribution = customContribution !== "";
+  const total = BASE_PRICE + (FEATURES.FREE_CONTRIBUTION ? contribution : 0);
+  const financed = giftsFinanced(sold);
 
   return (
     <section className="order-card" aria-labelledby="gift-title">
@@ -141,7 +143,7 @@ export default function GiftStep({
             <fieldset className="form-section">
               <legend>Toi, l'acheteur</legend>
               <p className="form-section-help">
-                Pour savoir de la part de qui vient ce joli présent.
+                Pour savoir de la part de qui vient ce joli geste.
               </p>
 
               <div className="form-row">
@@ -200,34 +202,6 @@ export default function GiftStep({
               </div>
             </fieldset>
 
-            {/*FEATURES.QUANTITY_SELECTOR && (
-              <fieldset className="form-section quantity-section">
-                <legend>Nombre de calendriers</legend>
-                <p className="form-section-help">Tu peux en offrir plusieurs en une seule commande.</p>
-                <div className="quantity-control">
-                  <button
-                    type="button"
-                    className="quantity-btn"
-                    onClick={() => onQuantityChange(Math.max(1, quantity - 1))}
-                    aria-label="Diminuer la quantité"
-                    disabled={quantity <= 1}
-                  >
-                    −
-                  </button>
-                  <span className="quantity-value" aria-live="polite">{quantity}</span>
-                  <button
-                    type="button"
-                    className="quantity-btn"
-                    onClick={() => onQuantityChange(Math.min(10, quantity + 1))}
-                    aria-label="Augmenter la quantité"
-                    disabled={quantity >= 10}
-                  >
-                    +
-                  </button>
-                </div>
-              </fieldset>
-            )*/}
-
             {FEATURES.FREE_CONTRIBUTION && (
               <fieldset className="form-section contribution-section">
                 <legend>Donner un peu plus pour les enfants ?</legend>
@@ -239,15 +213,40 @@ export default function GiftStep({
                     <button
                       key={amount}
                       type="button"
-                      className={`contribution-btn${contribution === amount ? " is-selected" : ""}`}
-                      aria-pressed={contribution === amount}
-                      onClick={() => onContributionChange(amount)}
+                      className={`contribution-btn${!isCustomContribution && contribution === amount ? " is-selected" : ""}`}
+                      aria-pressed={!isCustomContribution && contribution === amount}
+                      onClick={() => {
+                        setCustomContribution("");
+                        onContributionChange(amount);
+                      }}
                     >
                       +{amount} €
                     </button>
                   ))}
+                  <label className="contribution-custom">
+                    <span>Autre montant</span>
+                    <input
+                      className="form-input"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={3}
+                      placeholder="€"
+                      value={customContribution}
+                      onChange={(event) => {
+                        const digits = event.target.value.replace(/\D/g, "").slice(0, 3);
+                        setCustomContribution(digits);
+                        onContributionChange(digits === "" ? 0 : Number(digits));
+                      }}
+                      onBlur={() => {
+                        if (customContribution === "") return;
+                        const clamped = Math.min(500, Math.max(0, Number(customContribution)));
+                        const normalized = String(clamped);
+                        setCustomContribution(normalized);
+                        onContributionChange(clamped);
+                      }}
+                    />
+                  </label>
                 </div>
-
               </fieldset>
             )}
           </div>
@@ -262,7 +261,7 @@ export default function GiftStep({
             <ul className="gift-aside-list">
               <li>
                 <CheckIcon size={15} />
-                {qty > 1 ? `${qty} calendriers` : "1 calendrier"} · 24 missions{" "}
+                1 calendrier · 24 missions{" "}
                 {formula === "custom" ? "choisies par toi" : "préparées par MicroJoie"}
               </li>
               <li>
@@ -277,7 +276,7 @@ export default function GiftStep({
               )}
               <li>
                 <StarIcon size={15} />
-                cadeaux financés
+                Déjà {financed} / 100 cadeaux financés.
               </li>
             </ul>
             <p className="gift-aside-note">

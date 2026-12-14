@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { GOALS } from "../config";
+import { GOALS, giftsFinanced } from "../config";
 
 type GiftCounterProps = {
   sold: number;
@@ -38,7 +38,7 @@ export default function GiftCounter({ sold, animate = true, animateNumber = fals
     return () => cancelAnimationFrame(raf);
   }, [safeSold, animateNumber]);
 
-  const gifts = Math.min(GOALS.giftsTarget, Math.floor((safeSold * GOALS.giftsTarget) / GOALS.calendarsTarget));
+  const gifts = giftsFinanced(safeSold);
   const percent = Math.min(100, (safeSold / GOALS.calendarsTarget) * 100);
   const shownSold = animateNumber ? displaySold : safeSold;
 

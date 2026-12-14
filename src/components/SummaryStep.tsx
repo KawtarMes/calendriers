@@ -10,7 +10,6 @@ type SummaryStepProps = {
   missions: Mission[];
   gift: GiftDetails;
   contribution: number;
-  quantity: number;
   total: number;
   onBack: () => void;
   onConfirm: () => void;
@@ -21,7 +20,6 @@ export default function SummaryStep({
   missions,
   gift,
   contribution,
-  quantity,
   total,
   onBack,
   onConfirm,
@@ -124,8 +122,8 @@ export default function SummaryStep({
             Total
           </p>
           <div className="total-line">
-            <span>Calendrier {formulaData?.name}{quantity > 1 ? ` × ${quantity}` : ""}</span>
-            <span>{price * quantity} €</span>
+            <span>Calendrier {formulaData?.name}</span>
+            <span>{price} €</span>
           </div>
           <div className="total-line">
             <span>Missions</span>

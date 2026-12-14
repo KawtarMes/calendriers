@@ -5,8 +5,6 @@ export const FEATURES = {
   PERSONALIZED_CALENDAR: false,
   // Contribution libre en plus du prix du calendrier
   FREE_CONTRIBUTION: true,
-  // Sélecteur de quantité de calendriers dans le parcours de commande
-  QUANTITY_SELECTOR: true,
 };
 
 // Prix de base du calendrier (en euros)
@@ -19,3 +17,17 @@ export const GOALS = {
   // Nombre de calendriers vendus affiché au départ de la démo
   calendarsSoldDemo: 219,
 };
+
+// Logique unique (compteur basé uniquement sur les calendriers vendus, jamais la contribution)
+export function giftsFinanced(sold: number): number {
+  const safeSold = Math.max(0, Math.floor(sold));
+  return Math.min(GOALS.giftsTarget, Math.floor((safeSold * GOALS.giftsTarget) / GOALS.calendarsTarget));
+}
+
+export function calendarsUntilNextGift(sold: number): number {
+  const financed = giftsFinanced(sold);
+  if (financed >= GOALS.giftsTarget) return 0;
+  const nextGiftIndex = financed + 1;
+  const neededSold = Math.ceil((nextGiftIndex * GOALS.calendarsTarget) / GOALS.giftsTarget);
+  return Math.max(1, neededSold - Math.max(0, Math.floor(sold)));
+}

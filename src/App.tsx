@@ -87,7 +87,6 @@ export default function App() {
   const [giftErrors, setGiftErrors] = useState<GiftErrors>({});
   const [orderNumber, setOrderNumber] = useState("");
   const [contribution, setContribution] = useState(0);
-  const [quantity, setQuantity] = useState(1);
   const [sold, setSold] = useState<number>(loadSold);
   const [soldBeforeOrder, setSoldBeforeOrder] = useState<number>(GOALS.calendarsSoldDemo);
 
@@ -103,13 +102,11 @@ export default function App() {
     setGiftErrors({});
     setOrderNumber("");
     setContribution(0);
-    setQuantity(1);
   };
 
   const startOrder = () => {
     setFormula(FEATURES.PERSONALIZED_CALENDAR ? null : "standard");
     setContribution(0);
-    setQuantity(1);
     setScreen(FEATURES.PERSONALIZED_CALENDAR ? "formula" : "gift");
   };
 
@@ -171,10 +168,9 @@ export default function App() {
   };
 
   const handleConfirm = () => {
-    const qty = FEATURES.QUANTITY_SELECTOR ? quantity : 1;
     setSoldBeforeOrder(sold);
     setSold((prev) => {
-      const nextSold = prev + qty;
+      const nextSold = prev + 1;
       try {
         sessionStorage.setItem("microjoie_sold", String(nextSold));
       } catch {
@@ -210,8 +206,7 @@ export default function App() {
   );
 
   const selectedMissions = formula === "custom" ? customMissions : standardMissions;
-  const qty = FEATURES.QUANTITY_SELECTOR ? quantity : 1;
-  const total = BASE_PRICE * qty + (FEATURES.FREE_CONTRIBUTION ? contribution : 0);
+  const total = BASE_PRICE + (FEATURES.FREE_CONTRIBUTION ? contribution : 0);
 
   const isOrderScreen = screen !== "home" && screen !== "success";
 
@@ -256,8 +251,7 @@ export default function App() {
                 gift={gift}
                 contribution={contribution}
                 onContributionChange={setContribution}
-                quantity={qty}
-                onQuantityChange={setQuantity}
+                sold={sold}
                 onBack={() =>
                   FEATURES.PERSONALIZED_CALENDAR
                     ? setScreen(formula === "custom" ? "missions" : "formula")
@@ -274,7 +268,6 @@ export default function App() {
                 gift={gift}
                 missions={selectedMissions}
                 contribution={contribution}
-                quantity={qty}
                 total={total}
                 onBack={() => setScreen("gift")}
                 onConfirm={handleConfirm}
@@ -285,12 +278,13 @@ export default function App() {
 
         {screen === "success" && formula && (
           <Success
-              formula={formula}
-              gift={gift}
-              onRestart={resetOrder}
-              orderNumber={orderNumber}
-              soldBefore={soldBeforeOrder}
-              soldAfter={sold} quantity={0}          />
+            formula={formula}
+            gift={gift}
+            onRestart={resetOrder}
+            orderNumber={orderNumber}
+            soldBefore={soldBeforeOrder}
+            soldAfter={sold}
+          />
         )}
       </main>
 
