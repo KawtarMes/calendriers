@@ -28,7 +28,6 @@ export default function GiftStep({
   contribution,
   onContributionChange,
   quantity,
-  onQuantityChange,
   onChange,
   onBack,
   onNext,
@@ -38,7 +37,6 @@ export default function GiftStep({
     errors.recipientName || errors.buyerName || errors.email,
   );
   const presetContributions = [0, 2, 5, 10];
-  const isPreset = presetContributions.includes(contribution);
   const qty = FEATURES.QUANTITY_SELECTOR ? quantity : 1;
   const total = BASE_PRICE * qty + (FEATURES.FREE_CONTRIBUTION ? contribution : 0);
 
