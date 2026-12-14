@@ -285,13 +285,12 @@ export default function App() {
 
         {screen === "success" && formula && (
           <Success
-            formula={formula}
-            gift={gift}
-            onRestart={resetOrder}
-            orderNumber={orderNumber}
-            soldBefore={soldBeforeOrder}
-            soldAfter={sold}
-          />
+              formula={formula}
+              gift={gift}
+              onRestart={resetOrder}
+              orderNumber={orderNumber}
+              soldBefore={soldBeforeOrder}
+              soldAfter={sold} quantity={0}          />
         )}
       </main>
 
