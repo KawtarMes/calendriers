@@ -291,7 +291,6 @@ export default function App() {
             orderNumber={orderNumber}
             soldBefore={soldBeforeOrder}
             soldAfter={sold}
-            quantity={qty}
           />
         )}
       </main>
